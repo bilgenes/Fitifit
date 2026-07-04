@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FitiFit Pro</title>
+    <link rel="icon" type="image/png" href="64x64logo.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1e1e1e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="glass-header">
+    <div class="logo">
+        <i class="fas fa-bolt gradient-text"></i> FitiFit <span style="font-size:0.7rem; color:#666;">Pro</span>
+    </div>
+</header>
+
+<main id="app">
+    <section id="page-home" class="active-page">
+        <div class="hero-card">
+            <div class="streak-badge" id="streakBadge">
+                <i class="fas fa-star" style="color:#f1c40f"></i> <span id="txtStreak">0</span> Gün
+            </div>
+
+            <div id="statusMessage" class="status-badge">Veriler Yükleniyor...</div>
+
+            <div class="ring-wrapper">
+                <svg class="progress-ring" width="160" height="160">
+                    <circle class="progress-ring__bg" stroke="rgba(255,255,255,0.1)" stroke-width="12" fill="transparent" r="70" cx="80" cy="80" />
+                    <circle class="progress-ring__circle" id="progressRing" stroke="url(#grad1)" stroke-width="12" fill="transparent" r="70" cx="80" cy="80" />
+                    <defs>
+                        <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" style="stop-color:#00f260;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#0575e6;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div class="ring-content">
+                    <span id="txtRemaining">0</span>
+                    <small>Kalan</small>
+                </div>
+            </div>
+
+            <div class="macros-container">
+                <div class="macro-item">
+                    <div class="macro-header"><small>Protein</small> <small id="lblPro">0/0g</small></div>
+                    <div class="macro-bar"><div id="barPro" class="bar-fill fill-pro" style="width: 0%"></div></div>
+                </div>
+                <div class="macro-item">
+                    <div class="macro-header"><small>Karb</small> <small id="lblCarb">0/0g</small></div>
+                    <div class="macro-bar"><div id="barCarb" class="bar-fill fill-carb" style="width: 0%"></div></div>
+                </div>
+                <div class="macro-item">
+                    <div class="macro-header"><small>Yağ</small> <small id="lblFat">0/0g</small></div>
+                    <div class="macro-bar"><div id="barFat" class="bar-fill fill-fat" style="width: 0%"></div></div>
+                </div>
+            </div>
+
+            <div class="stats-row" style="margin-top:15px;">
+                <div class="mini-stat"><i class="fas fa-utensils"></i><span id="txtTaken">0</span> Alınan</div>
+                <div class="mini-stat"><i class="fas fa-flag-checkered"></i><span id="txtTarget">0</span> Sınır</div>
+            </div>
+        </div>
+
+        <div class="meal-grid">
+            <div class="meal-card card-breakfast">
+                <div class="card-header"><h4><i class="fas fa-sun"></i>&nbsp Kahvaltı</h4><span id="total-kahvalti">0</span></div>
+                <div id="list-kahvalti" class="card-body"></div>
+            </div>
+            <div class="meal-card card-lunch">
+                <div class="card-header"><h4><i class="fas fa-cloud-sun"></i>&nbsp Öğle</h4><span id="total-ogle">0</span></div>
+                <div id="list-ogle" class="card-body"></div>
+            </div>
+            <div class="meal-card card-dinner">
+                <div class="card-header"><h4><i class="fas fa-moon"></i>&nbsp Akşam</h4><span id="total-aksam">0</span></div>
+                <div id="list-aksam" class="card-body"></div>
+            </div>
+            <div class="meal-card card-snack">
+                <div class="card-header"><h4><i class="fas fa-cookie-bite"></i>&nbsp Atıştırmalık</h4><span id="total-ara">0</span></div>
+                <div id="list-ara" class="card-body"></div>
+            </div>
+        </div>
+        <div class="suggestion-card">
+            <div class="suggestion-header">
+                <h4><i class="fas fa-magic gradient-text"></i> &nbspBu yemek neyin nesi?</h4>
+                <button class="btn-refresh-suggestion" onclick="renderRandomSuggestion()">
+                    <i class="fas fa-random"></i>
+                </button>
+            </div>
+
+            <div id="randomFoodContainer" class="suggestion-body">
+            </div>
+        </div>
+    </section>
+
+    <section id="page-add">
+        <div class="action-bar">
+            <div class="search-wrapper">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="searchInput" placeholder="Ne yedin?">
+            </div>
+            <button class="btn-manual-icon" onclick="openManualModal()"><i class="fas fa-pen"></i></button>
+        </div>
+
+        <div class="ai-container">
+            <div class="ai-header">
+                <i class="fas fa-robot"></i> AI Chef
+            </div>
+            <div style="display:flex; gap:5px;">
+                <input type="text" id="aiInput" placeholder="Örnek : Makarna Salatası..." style="margin:0; background:rgba(0,0,0,0.3);">
+                <button onclick="askGemini()" class="btn-ai-send"><i class="fas fa-paper-plane"></i></button>
+            </div>
+            <small style="color:#888888; font-size:0.7rem; margin-top:5px; display:block;">&nbsp &nbspYemeğini buraya yazarak en yakın yemeğe ulaşabilirsin. <br> &nbsp&nbsp&nbspTüm yemekler veri tabanında yoktur !! <br> &nbsp&nbsp&nbspKarışık yemeklerde tek tek ekleme tercih edilmelidir !! </small>
+        </div>
+
+        <div id="resultsArea" class="results-grid">
+            <div class="empty-state"><i class="fas fa-utensils"></i><p>Yemeğini ara veya ekle.</p></div>
+        </div>
+    </section>
+
+    <section id="page-stats">
+        <div class="stats-tabs">
+            <button class="tab-btn active" onclick="setStatsPeriod('daily', this)">Günlük</button>
+            <button class="tab-btn" onclick="setStatsPeriod('weekly', this)">Haftalık</button>
+            <button class="tab-btn" onclick="setStatsPeriod('monthly', this)">Aylık</button>
+        </div>
+
+        <div id="dateControl" class="date-control">
+            <input type="date" id="statsDateInput" onchange="loadDailyStats()">
+        </div>
+
+        <div class="kpi-container">
+            <div class="kpi-box kpi-blue"><small>Alınan</small><span id="statTotalTaken">0</span></div>
+            <div class="kpi-box kpi-target"><small>Sınır</small><span id="statTarget">0</span></div>
+            <div class="kpi-box kpi-status"><small>Fark</small><span id="statDiff">0</span></div>
+        </div>
+
+        <div id="chartContainer" class="chart-box hidden"><canvas id="mainChart"></canvas></div>
+        <div id="dailyListContainer" class="daily-detail-list">
+            <h3>Tüketilenler</h3><div id="statsMealList"></div>
+        </div>
+    </section>
+
+    <section id="page-profile">
+        <div class="settings-card">
+            <h3><i class="fas fa-calculator"></i> &nbspAkıllı Hesaplayıcı</h3>
+            <br>
+            <p style="color:#aaa; font-size:0.9rem; margin-bottom:15px;">Makro sınırların (Protein/Karbonhidrat/Yağ) kalorine göre otomatik ayarlanır.</p>
+
+            <input type="number" id="inpWeight" placeholder="Kilo">
+
+            <div class="calc-grid">
+                <select id="calcGender"><option value="male">Erkek</option><option value="female">Kadın</option></select>
+                <input type="number" id="calcAge" placeholder="Yaş">
+            </div>
+            <div class="calc-grid">
+                <input type="number" id="calcHeight" placeholder="Boy (cm)">
+                <select id="calcActivity">
+                    <option value="1.2">Hareketsiz</option>
+                    <option value="1.375">Az Hareketli</option>
+                    <option value="1.55">Orta Hareketli</option>
+                    <option value="1.725">Çok Hareketli</option>
+                </select>
+            </div>
+
+            <button class="btn-calc" onclick="calculateMacros()">
+                <i class="fas fa-magic"></i> Sınırımı Hesapla
+            </button>
+
+            <div id="calcResult" class="calc-result hidden">
+                <p>İdeal Kilo : <strong id="resIdealWeight">--</strong></p>
+                <p>Günlük Sınır : <strong id="resDailyNeed">--</strong></p>
+            </div>
+
+            <hr style="border:0; border-top:1px solid #333; margin:20px 0;">
+
+            <h3>Veri Yönetimi</h3>
+            <br>
+            <div class="backup-controls">
+                <button class="btn-backup" onclick="exportData()"><i class="fas fa-download"></i> İndir (Yedek)</button>
+                <label for="importFile" class="btn-restore"><i class="fas fa-upload"></i> Yükle (Yedek)</label>
+                <input type="file" id="importFile" style="display:none" onchange="importData(this)">
+            </div>
+
+            <hr style="border:0; border-top:1px solid #333; margin:20px 0;">
+
+            <h3>Manuel Sınır Ayarlama</h3>
+            <br>
+            <input type="number" id="inpTarget" placeholder="Kalori Sınırı">
+            <button class="btn-save" onclick="saveSettings()">Kaydet</button>
+            <label>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp</label>
+            <br>
+            <br>
+            <button class="btn-reset" onclick="nukeData()">Tüm Verilerini Sıfırla !!</button>
+
+        </div>
+    </section>
+</main>
+
+<div id="foodModal" class="modal-overlay hidden">
+    <div class="modal-content">
+        <div class="modal-top"><h2 id="modalTitle">Yemek</h2><button class="close-icon" onclick="closeModal('foodModal')">&times;</button></div>
+        <div class="modal-inner">
+            <p class="base-val">1 Porsiyon: <span id="modalBaseKcal">0</span> kcal</p>
+            <br>
+
+            <div class="macro-preview">
+                <span style="color:#ff7675">Protein: <b id="viewPro">0</b>g</span> &nbsp|&nbsp
+                <span style="color:#fdcb6e">Karb: <b id="viewCarb">0</b>g</span> &nbsp|&nbsp
+                <span style="color:#74b9ff">Yağ: <b id="viewFat">0</b>g</span>
+            </div>
+
+            <div class="portion-label">Porsiyon:</div>
+            <div class="portion-grid">
+                <button class="p-btn" onclick="setPortion(0.25)">Çeyrek</button>
+                <button class="p-btn" onclick="setPortion(0.5)">Yarım</button>
+                <button class="p-btn" onclick="setPortion(0.75)">3/4</button>
+                <button class="p-btn active" onclick="setPortion(1)">Tam</button>
+                <button class="p-btn" onclick="setPortion(1.25)">1.25</button>
+                <button class="p-btn" onclick="setPortion(1.5)">1.5</button>
+                <button class="p-btn" onclick="setPortion(1.75)">1.75</button>
+                <button class="p-btn" onclick="setPortion(2)">Duble</button>
+            </div>
+
+            <div class="live-calc"><i class="fas fa-fire-alt"></i> <span id="resKcal">0</span> kcal</div>
+
+            <select id="modalMealType">
+                <option value="Kahvaltı">Kahvaltı</option>
+                <option value="Öğle">Öğle Yemeği</option>
+                <option value="Akşam">Akşam Yemeği</option>
+                <option value="Ara">Atıştırmalık</option>
+            </select>
+            <button class="btn-confirm" onclick="confirmAddFood()">Ekle</button>
+        </div>
+    </div>
+</div>
+
+<div id="manualModal" class="modal-overlay hidden">
+    <div class="modal-content">
+        <div class="modal-top"><h2>Kendin Ekle</h2><button class="close-icon" onclick="closeModal('manualModal')">&times;</button></div>
+        <div class="modal-inner">
+            <input type="text" id="manName" placeholder="Yemek Adı">
+            <input type="number" id="manKcal" placeholder="Kalori">
+
+            <div class="macro-inputs">
+                <input type="number" id="manPro" placeholder="Protein (g)" style="border-color:#ff7675">
+                <input type="number" id="manCarb" placeholder="Karb (g)" style="border-color:#fdcb6e">
+                <input type="number" id="manFat" placeholder="Yağ (g)" style="border-color:#74b9ff">
+            </div>
+
+            <select id="manMealType">
+                <option value="Kahvaltı">Kahvaltı</option>
+                <option value="Öğle">Öğle Yemeği</option>
+                <option value="Akşam">Akşam Yemeği</option>
+                <option value="Ara">Atıştırmalık</option>
+            </select>
+            <button class="btn-confirm" onclick="confirmManualAdd()">Ekle</button>
+        </div>
+    </div>
+</div>
+
+<div id="customAlert" class="modal-overlay hidden" style="z-index: 200;">
+    <div class="modal-content">
+        <div class="modal-top" style="margin-bottom:10px;">
+            <h2 id="alertTitle" style="color:var(--accent);">Uyarı</h2>
+        </div>
+        <div class="modal-inner">
+            <p id="alertMessage" style="color:#ddd; margin-bottom:25px; font-size:1rem; line-height:1.5;">...</p>
+
+            <div style="display:flex; gap:10px;">
+                <button id="btnAlertCancel" class="btn-reset" onclick="closeModal('customAlert')" style="border:1px solid #555; color:#aaa; flex:1; display:none;">Vazgeç</button>
+                <button id="btnAlertOk" class="btn-save" style="flex:1;">Tamam</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<nav class="bottom-nav">
+    <div class="nav-item active" onclick="navTo('home', this)"><i class="fas fa-home"></i></div>
+    <div class="nav-item" onclick="navTo('add', this)"><i class="fas fa-plus-circle main-add"></i></div>
+    <div class="nav-item" onclick="navTo('stats', this)"><i class="fas fa-chart-pie"></i></div>
+    <div class="nav-item" onclick="navTo('profile', this)"><i class="fas fa-user-cog"></i></div>
+</nav>
+
+<script src="script.js"></script>
+</body>
+</html>
