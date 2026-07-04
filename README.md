@@ -26,11 +26,15 @@ FitiFit Pro, kullanıcıların günlük kalori, protein, karbonhidrat ve yağ al
 
 <img width="386" height="828" alt="image" src="https://github.com/user-attachments/assets/335b8b51-2f6d-43d8-97e0-c6ea0aa88e4e" />
 
+<img width="379" height="827" alt="image" src="https://github.com/user-attachments/assets/6af93d06-1cc7-4bcd-bac5-3a9d73da88f1" />
+
 <img width="383" height="830" alt="image" src="https://github.com/user-attachments/assets/ad2b7577-3394-4092-9925-05e4de6edce1" />
 
 <img width="387" height="825" alt="image" src="https://github.com/user-attachments/assets/91a16777-05b8-4cef-bd53-5c8f7ab8133f" />
 
 <img width="380" height="829" alt="image" src="https://github.com/user-attachments/assets/b8388fc6-74f3-4eaf-b0ac-64a7b4cfe6a2" />
+
+
 
 ## 🚀 Kurulum & Kullanım
 
